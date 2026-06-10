@@ -19,8 +19,8 @@ var suffix = '${projectName}-${env}'
 var uniqueSuffix = uniqueString(resourceGroup().id)
 var storageAccountName = toLower('st${take(replace(suffix, '-', ''), 14)}${take(uniqueSuffix, 6)}')
 var dataLakeName = toLower('adls${take(replace(suffix, '-', ''), 12)}${take(uniqueSuffix, 6)}')
-var keyVaultName = 'kv-${suffix}'
-var dataFactoryName = 'adf-${suffix}'
+var keyVaultName = 'kv-${take(replace(suffix, '-', ''), 14)}${take(uniqueSuffix, 6)}'
+var dataFactoryName = 'adf-${suffix}-${take(uniqueSuffix, 6)}'
 
 // ============================================================================
 // Azure Data Lake Storage Gen2 (medallion architecture: bronze/silver/gold)
