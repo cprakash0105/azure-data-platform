@@ -14,10 +14,11 @@ param env string = 'dev'
 @description('Project name used in resource naming')
 param projectName string = 'dataplatform'
 
-// Naming convention
+// Naming convention - storage names must be globally unique, so we append a hash
 var suffix = '${projectName}-${env}'
-var storageAccountName = replace('st${suffix}', '-', '')
-var dataLakeName = replace('adls${suffix}', '-', '')
+var uniqueSuffix = uniqueString(resourceGroup().id)
+var storageAccountName = toLower('st${take(replace(suffix, '-', ''), 14)}${take(uniqueSuffix, 6)}')
+var dataLakeName = toLower('adls${take(replace(suffix, '-', ''), 12)}${take(uniqueSuffix, 6)}')
 var keyVaultName = 'kv-${suffix}'
 var dataFactoryName = 'adf-${suffix}'
 
@@ -25,7 +26,7 @@ var dataFactoryName = 'adf-${suffix}'
 // Azure Data Lake Storage Gen2 (medallion architecture: bronze/silver/gold)
 // ============================================================================
 resource dataLake 'Microsoft.Storage/storageAccounts@2023-01-01' = {
-  name: length(dataLakeName) > 24 ? substring(dataLakeName, 0, 24) : dataLakeName
+  name: dataLakeName
   location: location
   sku: { name: 'Standard_LRS' }
   kind: 'StorageV2'
@@ -64,7 +65,7 @@ resource goldContainer 'Microsoft.Storage/storageAccounts/blobServices/container
 // Landing Zone Storage Account (source data lands here before ADF picks it up)
 // ============================================================================
 resource landingStorage 'Microsoft.Storage/storageAccounts@2023-01-01' = {
-  name: length(storageAccountName) > 24 ? substring(storageAccountName, 0, 24) : storageAccountName
+  name: storageAccountName
   location: location
   sku: { name: 'Standard_LRS' }
   kind: 'StorageV2'
