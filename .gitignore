@@ -1,0 +1,12 @@
+# Generated data (can always regenerate)
+data/*.csv
+data/*.jsonl
+
+# Azure deployment state
+*.tfstate
+*.tfstate.backup
+
+# Python
+__pycache__/
+*.pyc
+.venv/
